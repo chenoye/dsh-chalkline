@@ -1,6 +1,6 @@
 {
   "name": "dsh-chalkline",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Chalkline — a DSH learning coach fork with stepwise math boards, independent narration and explicit progress confirmation.",
   "os": [
     "win32",

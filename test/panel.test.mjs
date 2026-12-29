@@ -267,7 +267,7 @@ test('client manifest and module loader contribution are complete', async () => 
     window: { __ModuleLoader__: { load(value) { definition = value } } },
   }
   vm.runInNewContext(source, context, { filename: 'client.js' })
-  assert.equal(definition.id, 'dsh-learning-coach')
+  assert.equal(definition.id, manifest.name, 'DSH resolves the browser module by package name')
   const exported = definition.factory(() => ({ createElement: () => null }))
   assert.deepEqual(Array.from(exported.inject), ['slots', 'locale'])
   assert.equal(typeof exported.apply, 'function')

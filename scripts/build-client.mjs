@@ -121,10 +121,10 @@ export function buildClientSource(root = ROOT) {
   const styleBlock = `    const STYLE = \`\n${css}\n\`;`;
 
   return [
-    '/* Browser half of dsh-learning-coach. The panel is intentionally read-only. */',
+    '/* Chalkline browser module. */',
     '/* GENERATED FILE — edit lib/client/*, lib/figure-geometry.js, or locale/*.json, then run `node scripts/build-client.mjs`. */',
     'window.__ModuleLoader__.load({',
-    "  id: 'dsh-learning-coach',",
+    `  id: ${JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).name)},`,
     '  factory: (require) => {',
     '    var module = { exports: {} };',
     '    var exports = module.exports;',
