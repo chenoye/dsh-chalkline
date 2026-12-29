@@ -50,7 +50,10 @@ test('lectures are a board classroom: one written line per step, practice holds,
   assert.match(skill, /## 讲义与发声播放/)
   assert.match(skill, /板书课堂/)
   assert.match(skill, /一页一个学习点/)
-  assert.match(skill, /说一句、板上就出现这一句/)
+  assert.match(skill, /短板书/)
+  assert.match(skill, /轻量 TeX.*\$\.\.\.\$/)
+  assert.match(skill, /`speech`.*多句解释理由/)
+  assert.doesNotMatch(skill, /口播即板书|说一句、板上就出现这一句/)
   assert.match(skill, /`codeLines`/)
   assert.match(skill, /`figureFrame`/)
   assert.match(skill, /`marks`/)
@@ -103,7 +106,7 @@ test('the standard lesson loop enters the classroom before it teaches', () => {
   assert.match(skill, /讲解发生在课堂里/)
   assert.match(skill, /不要先在聊天里写练习脚手架/)
   assert.match(skill, /就在聊天里讲 \/ 不要讲义/)
-  assert.match(skill, /生成了讲义却没进课堂/)
+  assert.match(skill, /只要求生成或修改讲义时.*不要调用 `learn_enter_classroom`/)
 })
 
 test('board authoring requires codeLines whenever a page has code', () => {

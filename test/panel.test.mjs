@@ -362,6 +362,12 @@ test('client manifest and module loader contribution are complete', async () => 
   await exported.__progress.postLecturePosition({ subject: 'vue', lessonId: '', pageIndex: 0, ratio: 0.4 })
   await exported.__progress.postLecturePosition({ subject: 'vue', lessonId: 'l2', pageIndex: -1, ratio: 0.4 })
   assert.equal(progressCalls.length, 1)
+  await exported.__progress.postLecturePosition({ subject: 'vue', lessonId: 'l2', pageIndex: 3 }, {
+    slideId: 's4', deckRevision: 2,
+  })
+  assert.deepEqual(JSON.parse(progressCalls[1].init.body), {
+    subject: 'vue', lessonId: 'l2', pageIndex: 3, confirmLearned: true, slideId: 's4', deckRevision: 2,
+  })
 
   // Applying the client must actually contribute the settings page, not only
   // mention it in source. The fake slot host records every registration.

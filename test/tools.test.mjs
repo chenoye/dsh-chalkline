@@ -630,7 +630,7 @@ test('learn_lecture_save stores a deck with a gradable practice page', async (t)
   })
   assert.match(result, /已保存讲义/)
   assert.match(result, /2 页/)
-  assert.match(result, /已请求进入课堂/)
+  assert.doesNotMatch(result, /已请求进入课堂/)
 
   const deck = await readLecture(h.dataDir, 'vue', 'l1')
   assert.equal(deck.revision, 1)
@@ -669,10 +669,11 @@ test('learn_lecture_save accepts the board step shape', async (t) => {
   // Same trap as covers: a board step carries id / marks / codeLines /
   // figureFrame, and the step object rejects undeclared fields.
   assert.equal(stepSchema.additionalProperties, false)
-  for (const field of ['id', 'kind', 'say', 'marks', 'codeLines', 'figureFrame']) {
+  for (const field of ['id', 'kind', 'say', 'speech', 'marks', 'codeLines', 'figureFrame']) {
     assert.ok(stepSchema.properties[field], `${field} must be declared or the model cannot pass it`)
   }
   assert.deepEqual(stepSchema.required, ['say'])
+  assert.ok(h.tools.get('learn_lecture_save').description.includes('$x \\ne 0$'))
   assert.equal(stepSchema.properties.write, undefined)
   assert.equal(stepSchema.properties.emphasis, undefined)
 
@@ -687,7 +688,7 @@ test('learn_lecture_save accepts the board step shape', async (t) => {
       covers: [1],
       code: { lang: 'java', code: 'int a = 1;\nint b = a;' },
       steps: [
-        { say: '先看第一句。', codeLines: [1] },
+        { say: '先看第一句。', speech: '先看第一行。这里给变量赋初值。', codeLines: [1] },
         { say: '再看第二句，b 复制了值。', codeLines: [2], marks: [{ text: '复制了值' }] },
         { say: '所以改 b 不影响 a。' },
         { say: '这就是值传递。' },
@@ -697,6 +698,7 @@ test('learn_lecture_save accepts the board step shape', async (t) => {
   const deck = await readLecture(h.dataDir, 'vue', 'l1')
   assert.equal(deck.version, 2)
   assert.equal(deck.slides[0].presentation, 'board')
+  assert.equal(deck.slides[0].steps[0].speech, '先看第一行。这里给变量赋初值。')
   assert.deepEqual(deck.slides[0].steps[1].codeLines, [2])
   assert.deepEqual(deck.slides[0].steps[1].marks, [{ text: '复制了值', style: 'underline' }])
 })
@@ -753,6 +755,7 @@ test('learn_enter_classroom queues exactly one command for the lesson', async (t
     title: 'One board',
     slides: [{ title: 'A', body: '一句。', narration: '一句。' }],
   })
+  await assert.rejects(fs.stat(path.join(h.dataDir, '.panel-command.json')), { code: 'ENOENT' })
   const text = await h.text('learn_enter_classroom', { subject: 'vue' })
   assert.match(text, /已请求进入课堂/)
   assert.match(text, /vue/)
@@ -763,7 +766,7 @@ test('learn_enter_classroom queues exactly one command for the lesson', async (t
   assert.equal(command.subject, 'vue')
   assert.equal(command.lessonId, 'l1')
 })
-test('saving a deck queues the classroom command in the same step', async (t) => {
+test('saving a deck completes progress without opening the classroom', async (t) => {
   const h = await harness(t)
   await h.call('learn_plan_set', { subject: 'vue', plan: planInput() })
   const text = await h.text('learn_lecture_save', {
@@ -772,12 +775,10 @@ test('saving a deck queues the classroom command in the same step', async (t) =>
     title: 'One board',
     slides: [{ title: 'A', body: '一句。', narration: '一句。' }],
   })
-  // A deck that is saved but never opened is the failure this guards against.
-  assert.match(text, /已请求进入课堂/)
-  const command = JSON.parse(await fs.readFile(path.join(h.dataDir, '.panel-command.json'), 'utf8'))
-  assert.equal(command.action, 'open-lecture')
-  assert.equal(command.subject, 'vue')
-  assert.equal(command.lessonId, 'l1')
+  assert.match(text, /未自动进入课堂或播放/)
+  assert.doesNotMatch(text, /已请求进入课堂/)
+  assert.equal((await readLectureProgress(h.dataDir, 'vue', 'l1')).phase, 'done')
+  await assert.rejects(fs.stat(path.join(h.dataDir, '.panel-command.json')), { code: 'ENOENT' })
 })
 
 test('marking a point taught warns when the lesson still has no lecture', async (t) => {

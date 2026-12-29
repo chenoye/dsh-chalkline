@@ -10,3 +10,9 @@ probe.out
 .dsh/
 AGENTS.md
 CLAUDE.md
+.env
+.env.*
+*.pem
+study/
+learning/
+.pnpm-store/

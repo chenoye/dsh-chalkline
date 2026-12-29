@@ -1,110 +1,44 @@
-# dsh-learning-coach
+# Chalkline · 推导课堂
 
-> **给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 装一位不会忘事的私人学习教练。**
+一个面向 DeepSeek Harness 的学习插件。黑板留给推导，语音解释为什么；备课、播放和确认学会是三个不同的动作。
 
-[![npm](https://img.shields.io/npm/v/dsh-learning-coach)](https://www.npmjs.com/package/dsh-learning-coach)
-[![license](https://img.shields.io/github/license/1194868144/dsh-learning-coach)](LICENSE)
+基于 [dsh-learning-coach v0.19.1](https://github.com/1194868144/dsh-learning-coach/tree/v0.19.1) 的独立源码可用改版，非上游官方发行。保留学习计划、举手追问、随堂题、知识地图和验收室。
 
-支持 **Windows / Linux**（DSH `0.2.x`、`0.3.x` & `0.4.x`，Node.js `>= 22.19.0`；不运行于 macOS），编程与非编程科目通用。把「学到哪了」从聊天记录里拿出来，把「学会没有」变成可验证的事实。
+## 看一眼课堂
 
----
+![速度例题的板书组件预览](assets/chalkline.png)
 
-## 实机预览
+上图是合成例题在浅色背景上的组件截图，不是完整 DSH 窗口。查看 [可复用的示例数据](examples/velocity.json)。
 
-### AI 发声板书课堂（支持本地资料溯源、手绘重点与代码显影）
+- **逐行推导**：在板书 `say` 中用 `$...$` 标记轻量数学表达式。公式整行出现，上文保留，当前步骤突出。不依赖外部排版服务，也不承诺完整 LaTeX 支持。旧纯文本仍按原方式显示。
+- **旁白独立**：`speech` 可以用多句解释条件和变形理由，省略时读 `say`。例如板书只写 `约去 $h$，得到 $6+h$。`，口播可以先解释为什么此时除数不为零。
+- **先备课，后开课**：`learn_lecture_save` 不再请求打开课堂。明确要播放时再调用 `learn_enter_classroom`。
+- **进度由你确认**：翻页、播放结束和随堂答题不再自动标记已学。对有明确 `covers` 的板书点「确认本页已学」，只记录该页覆盖的学习点，不代表整节通过。多页可能共享一个学习点。无标注的旧页面仍可阅读，正式验收独立进行。
 
-![AI 发声板书课堂](assets/screenshot-board.png)
+## 安装与试用
 
-### 面板内沉浸式验收室（互动闯关、公式排版、Rubric 批改与 3 级提示）
+面向 Windows / Linux，Node.js ≥ 22.19；DSH 版本范围见 `package.json`。本仓库提供源码与编译后的 `lib/client.js`，不要求读者先执行构建。
 
-![面板内沉浸式验收室](assets/screenshot-verify.png)
+1. 在 **DSH 插件 → 添加插件** 使用本改版发布后的 GitHub 仓库地址，不是上游链接。不要同时启用原插件：两者共享 `learn_*`、技能、面板 ID 和 API 路由。
+2. 首次试用建议使用独立的测试配置和空数据目录。默认数据目录仍是 `~/study/learning`；使用已有目录前请备份。课程、错题和配置不属于项目源码。
+3. 新会话输入 `/learning-coach`，例如：「新建一节平均速度与瞬时速度。用逐行公式和独立口播，只保存，不播放。」完成后再说「开始上课」。
+4. 验证：播放一页后离开，进度不应增加；回到这一页确认已学，再检查对应学习点。无需配置 TTS 也可以文字阅读。
 
----
+## 开发与贡献
 
-## 核心能力
-
-- **起点探测与学习计划**：输入 `/learning-coach` 启动教练，先做 3–5 题摸清起点，再生成分阶段、每节 4–8 个核心学习点的可执行计划，跳过已会内容、前置补缺。
-- **AI 发声板书课堂**：一页一个学习点，支持小米 MiMo 与标准 OpenAI 兼容 `/audio/speech`（含无需 Key 的本机服务）边讲边写；可点任意一句单独朗读，也可用 4 档倍速连续播放，预合成不卡顿，带手绘重点标记、代码语法高亮与一键复制、断点续播、随时「举手提问」与浅色纸面导出 JPG。
-- **用自己的资料备课**：支持导入本地 Markdown、DOCX 与带文字层 PDF（≤25 MB），按章节/物理页选范围备课；严格服务端字数预算，每页引文逐字核验原文出处，防编造、防越界。
-- **面板内沉浸式验收室**：
-  - **非编程 / 概念节**：面板内直接出 3–5 道互动题（单选 / 多选 / 判断零延迟判分，简答 / 计算 / 迁移题按 Rubric 逐条要点批改），内置轻量数学公式排版、键盘快选、3 级渐进提示与通关成绩单；
-  - **编程实操节**：面板内一键跑通自测与验收脚本，失败时按报错日志获取 1–3 级引导提示；
-  - 顶栏保留「去对话验收」兜底入口；通关后自动写回计划进度、结构化 `evidence`、错题本与间隔重复复习卡。
-- **知识地图与错题复习**：可视化查看每个学习点的已学 / 已验收 / 待巩固状态；支持三套护眼纸面色板与 DSH 深浅色自动跟随。
-
----
-
-## 快速安装与使用
-
-### 1. 安装（推荐 npm）
-
-在 DSH 的 **插件 → 添加插件** 输入 `dsh-learning-coach` 安装，或在命令行执行：
-
-```bash
-dsh plugin --profile web add dsh-learning-coach
+```sh
+npm ci
+npm run build:client
+npm test
+npm pack --dry-run
 ```
 
-> 也支持直接填入仓库地址 `https://github.com/1194868144/dsh-learning-coach`；卸载不会删除你的本地学习数据。
+客户端源文件在 `lib/client/`，不要直接改生成文件 `lib/client.js`。修改后重新构建并提交生成文件。使用外部模型或 TTS 时，相应请求内容会发送到所选服务。请勿提交真实学习数据、服务密钥或个人截图。
 
-### 2. 开始第一课
+[本地发布检查](docs/RELEASING.md) · [上游历史](docs/CHANGELOG.md)
 
-新开一个会话，先输入 `/learning-coach` 唤起教练（**仅手动触发**，平时不打扰普通对话），再说出目标即可：
+## 许可与致谢
 
-```text
-/learning-coach
-教我高等数学 / 教我 Vue 3 / 带我学英语四级
-```
+本项目不是 OSI 定义的开源软件。Chalkline 有权授权的原创增量采用 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE)，对 Anthropic 等排除方保留权利；其他使用者在遵守条款的前提下可以商用。上游原有部分仍按 [MIT](LICENSE-UPSTREAM) 授权。分发时请保留两份许可和 [NOTICE](NOTICE)。
 
-之后点左侧边栏 **学习面板**，即可在「学习首页 / 知识地图 / 学习计划 / 错题与笔记 / 板书课堂 / 验收室」之间完整闭环。
-
-### 3. 课堂里的语音与点读
-
-- **还没有配置语音**：板书课堂会显示「语音还没准备好」，可以直接点「配置语音」在课堂内完成设置，也可以选择「仅看文字」继续阅读；不会拦住学习进度。
-- **连续播放**：点「播放」或按空格，声音讲到哪里、板书写到哪里；暂停、继续、4 档倍速和跨页续播都用于连续课堂。
-- **逐句点读**：点任意一句已出现的板书，只重读这一句，不移动步骤；点「下一步」或 `→` / `↓`，会先停下当前声音、亮出新的一句并只读这一句，读完自动停住。跨页时读新页的第一句；随堂练习未完成时停在本题，做到最后一步则不再发声；`←` / `↑` 只回看，不朗读。
-- **选择语音服务**：小米 MiMo 保留原有账号与口播风格；标准 OpenAI 兼容服务使用 `/audio/speech`，支持本机无需 Key 的 TTS，也可以填写云端服务的 Base URL、可选 Key、模型、音色与输出格式。保存后可先试听，课堂会立即使用新配置。
-
----
-
-## 数据与配置
-
-- **数据位置**：默认保存在本机 `~/study/learning/<subject>/`（纯文本 `plan.json`、`log.jsonl`、`lectures/`、`materials/`、`verifies/`、`exercises/`），可在 **DSH 设置 → 学习面板设置** 中一键迁移目录、选择讲义模型，以及配置小米 MiMo 或 OpenAI 兼容 TTS 的地址、模型、音色、格式与试听。
-- **本地访问保护**：全部面板路由（`/dsh-learning-coach/api/*`）均经 `auth: 'required'` 与同源准入校验（同时兼容 DSH 0.2、0.3 与 0.4），外部网页无法读写学习数据；API Key 仅存本机、不回传浏览器，切换提供方或修改 Base URL 时会清空旧 Key，且不跟随上游重定向。
-
-<details>
-<summary>手动修改数据目录与发布说明（进阶）</summary>
-
-- **手动指定 `dataDir`**：在当前 profile 的 `cordis.patch.yml` 顶层数组追加：
-  ```yaml
-  - id: learning-coach
-    name: dsh-learning-coach
-    config:
-      dataDir: ~/study/learning
-  ```
-- **发布流程**：推送 `vX.Y.Z` 标签触发 GitHub Actions 双平台测试、npm 发布与 GitHub Release，详见 [docs/RELEASING.md](docs/RELEASING.md)。
-
-</details>
-
----
-
-## 更新记录
-
-- **0.19.1**：补全板书「逐句点读」的下一步行为，并补充课堂语音使用说明（[#6](https://github.com/1194868144/dsh-learning-coach/issues/6)）。
-  - **下一步只读新的一句**：点「下一步」或按 `→` / `↓` 会停止当前声音、只播放刚出现的那一句，然后自动停住；跨页读新页第一句，未完成的随堂练习与讲义末尾不会自动开读，`←` / `↑` 只回看。连续播放、句内暂停/继续、倍速和重试语义不变。
-  - **更清楚的首次使用路径**：README 新增课堂语音与点读指南，区分「播放」的连续课堂和单句朗读/下一步的点读节奏，并说明未配置语音时如何在课堂内配置、试听或仅看文字。
-- **0.19.0**：让语音配置更容易发现，也让课堂支持多家 TTS（[#5](https://github.com/1194868144/dsh-learning-coach/issues/5)、[#6](https://github.com/1194868144/dsh-learning-coach/issues/6)、[#7](https://github.com/1194868144/dsh-learning-coach/issues/7)）。
-  - **未配置语音引导**：板书课堂在语音未就绪时显示明确提示与「配置语音」入口；可直接在课堂内打开同一套语音设置、保存并试听，新配置立即同步到已打开的面板。仍可选择仅看文字，工具说明会如实报告语音状态。
-  - **逐句点读**：每一句已出现的板书都有独立的朗读按钮，只重读这一句，不移动进度、不自动跳下一页；连续播放、暂停/继续、倍速与断点行为保持不变。
-  - **多 TTS 后端**：新增标准 OpenAI 兼容 `/audio/speech` 提供方，可连接无需 Key 的本机服务（如 Kokoro），也可使用云端 Bearer Key；按服务支持配置模型、音色、格式与 PCM→WAV，缓存按提供方、地址、模型、音色、格式和凭据隔离。
-- **0.18.3**：修复在 DSH `0.4.0-rc.1` 上因 `engines.dsh` 未声明 `0.4.x` 兼容而被装载器拦截的问题，并在隔离的 0.4 实例中验证插件加载、学习面板与面板路由。
-> 完整历史见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
-
----
-
-## 设计致谢
-
-视觉与画布交互风格受 [**dsh-lan-canvas**](https://github.com/lanlan0811/dsh-lan-canvas) 启发（无代码依赖）。
-
-## License
-
-MIT
+感谢 dsh-learning-coach contributors。上游画布交互设计受 [dsh-lan-canvas](https://github.com/lanlan0811/dsh-lan-canvas) 启发。

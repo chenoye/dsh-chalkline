@@ -1,0 +1,20 @@
+Chalkline — license scope / 许可范围
+
+Upstream: https://github.com/1194868144/dsh-learning-coach
+Baseline: v0.19.1 (1bd7b188194ce3bbf88b1ead911780d27841dbb0)
+Copyright (c) 2026 dsh-learning-coach contributors.
+All upstream portions, including those in modified or generated files, remain
+under the original MIT terms reproduced in LICENSE-UPSTREAM.
+
+Copyright (c) 2026 Chalkline contributors.
+Only original, copyrightable additions and changes to that baseline for which
+Chalkline contributors hold licensing rights are licensed under MITNC-1.0
+(LicenseRef-MITNC-1.0), reproduced in LICENSE. This includes original changes
+to board rendering, lecture progress, authoring guidance, tests, examples and
+documentation. The two licenses cover different portions, not a choice of terms.
+Third-party dependencies retain their own licenses. Preserve these notices and
+both license texts when redistributing the combined work.
+
+上游代码（包括改动文件中的原有部分）仍按原 MIT 许可使用。仅本项目有权授权的
+原创增量适用 MITNC-1.0。两种许可按来源划分，不是任选其一。
+MITNC-1.0 source: https://github.com/the-shop/mitnc/blob/ae1b101db4b537710ae8634c95a265a903932d22/versions/MITNC-1.0/LICENSE

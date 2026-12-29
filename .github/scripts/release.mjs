@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 
 export const REGISTRY = 'https://registry.npmjs.org'
-export const PACKAGE_NAME = 'dsh-learning-coach'
+export const PACKAGE_NAME = 'dsh-chalkline'
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?![\s\S])/
 
 export function versionFromTag(tag) {
@@ -31,7 +31,7 @@ export function compareVersions(left, right) {
 
 export function validateManifest(manifest, tag) {
   const version = versionFromTag(tag)
-  assert.equal(manifest.name, PACKAGE_NAME, '包名必须为 dsh-learning-coach')
+  assert.equal(manifest.name, PACKAGE_NAME, '包名必须为 dsh-chalkline')
   assert.equal(manifest.version, version, 'Git 标签与 package.json 的版本必须一致')
   assert.notEqual(manifest.private, true, 'private 包不能发布')
   assert.deepEqual(manifest.os, ['win32', 'linux'], '本插件只支持 Windows（win32）和 Linux（linux）')
@@ -45,12 +45,12 @@ export function validateReleaseState(state) {
 
 export function validatePack(pack) {
   const files = new Set(pack.files.map(({ path: file }) => file))
-  for (const required of ['package.json', 'README.md', 'LICENSE', 'cordis.patch.yml', 'icon.svg',
+  for (const required of ['package.json', 'README.md', 'LICENSE', 'LICENSE-UPSTREAM', 'NOTICE', 'cordis.patch.yml', 'icon.svg',
     'lib/index.js', 'lib/client.js', 'locale/en.json', 'locale/zh.json', 'skills/learning-coach.md']) {
     assert.ok(files.has(required), `发布包缺少必要文件：${required}`)
   }
   for (const file of files) {
-    assert.ok(/^(?:lib\/|locale\/|skills\/|package\.json$|README\.md$|LICENSE$|cordis\.patch\.yml$|icon\.svg$)/.test(file),
+    assert.ok(/^(?:lib\/|locale\/|skills\/|examples\/velocity\.json$|package\.json$|README\.md$|LICENSE(?:-UPSTREAM)?$|NOTICE$|cordis\.patch\.yml$|icon\.svg$)/.test(file),
       `发布包包含意外文件：${file}`)
     assert.ok(!file.split('/').some((part) => part === '..' || part.startsWith('.')),
       `发布包包含隐藏文件或越界路径：${file}`)
@@ -156,7 +156,7 @@ export function helpText(repository) {
   assert.match(repository, /^[\w.-]+\/[\w.-]+$/, '无效的 GitHub 仓库名')
   return `## 发布需要处理\n\n` +
     `若 npm 报 E401、E403、ENEEDAUTH 或令牌过期，请更新仓库 Secret **NPM_TOKEN**：\n\n` +
-    `1. [创建 npm 细粒度令牌](https://www.npmjs.com/settings/luckyqiu/tokens)：勾选 **Bypass two-factor authentication**，给 **dsh-learning-coach** 配置 **Read and write (publish and stage)** 权限。\n` +
+    `1. [创建 npm 细粒度令牌](https://docs.npmjs.com/creating-and-viewing-access-tokens)：勾选 **Bypass two-factor authentication**，给 **dsh-chalkline** 配置 **Read and write (publish and stage)** 权限。\n` +
     `2. [修改本仓库 NPM_TOKEN](https://github.com/${repository}/settings/secrets/actions)：编辑同名 Repository secret；不要把令牌填进版本输入框、源码或日志。\n` +
     `3. 回到本次 Actions 运行，选择 **Re-run all jobs**；更新后的 Secret 会在重跑时使用。\n\n` +
     `若只是 npm 尚未公开版本，稍后重跑同一次运行即可，无需改版本号。已发布版本将校验包内容后跳过重复上传，较新的 latest 不会被旧版重试回退。\n\n` +
@@ -241,7 +241,7 @@ export async function ensureGitHubRelease({ state, repository, token, fetcher = 
   assert.ok(token, '缺少 GitHub Actions 自动提供的 GH_TOKEN')
   const url = `https://api.github.com/repos/${repository}/releases`
   const headers = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28', 'user-agent': 'dsh-learning-coach-release' }
+    'X-GitHub-Api-Version': '2022-11-28', 'user-agent': 'dsh-chalkline-release' }
   const existing = await fetcher(`${url}/tags/${encodeURIComponent(state.tag)}`, { headers, signal: AbortSignal.timeout(30_000) })
   if (existing.ok) {
     const release = await existing.json()

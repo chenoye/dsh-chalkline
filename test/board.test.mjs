@@ -310,6 +310,55 @@ async function loadClient() {
   return definition.factory(() => ({ createElement: () => null }))
 }
 
+// The source modules normally receive these two globals from the client factory.
+test('derivation steps render whole math, preserve marks and replay independent speech', async (ctx) => {
+  const previous = { React: globalThis.React, h: globalThis.h }
+  ctx.after(() => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[key]
+      else globalThis[key] = value
+    }
+  })
+  globalThis.React = {}
+  globalThis.h = (type, props, ...children) => ({ type, props, children: children.flat(Infinity) })
+  const { BoardNode, buildBoard, followStepCamera, stepNodeHeight } = await import('../lib/client/board.js')
+  const step = {
+    say: '代入 $x^2$，得到 $\\frac{1}{\\sqrt{x}}$。',
+    speech: '代入 x 的平方，得到一除以根号 x。',
+    marks: [{ text: '代入', style: 'underline' }, { text: 'sqrt', style: 'circle' }],
+    codeLines: [1], figureFrame: 0,
+  }
+  const deck = normalizeLecture(boardDeck(boardSlide({ figure: MEMORY_FIGURE, steps: plainSteps({ 0: step }) })))
+  const { nodes, sheets } = buildBoard(deck)
+  const [first, next] = nodes.filter((node) => node.kind === 'step')
+  assert.ok(nodes.some((node) => node.kind === 'figure'))
+  assert.ok(nodes.some((node) => node.kind === 'code'))
+  assert.ok(next.y > first.y + first.h)
+  assert.ok(first.h > stepNodeHeight({ say: '代入。' }, first.w))
+  const camera = followStepCamera(first, sheets[0], { width: 320, height: 640 })
+  assert.ok(first.x * camera.z + camera.x >= 0 && (first.x + first.w) * camera.z + camera.x <= 320)
+  const render = (write, onSpeak) => BoardNode({ node: first, visible: true, active: true, write, onSpeak, t: k => k })
+  const article = render(0.1)
+  assert.deepEqual(article, render(1))
+  assert.equal(article.props['aria-current'], 'step')
+  const markup = JSON.stringify(article)
+  assert.equal(markup.match(/dlc-vmath/g).length, 2)
+  assert.match(markup, /dlc-vscript/)
+  assert.match(markup, /dlc-inkMark is-underline/)
+  assert.match(markup, /dlc-inkMark is-circle.*dlc-vfrac.*dlc-vsqrt/)
+  assert.doesNotMatch(markup, /\$|\\frac|\\sqrt|根号|streamCaret/)
+  let replayed
+  const button = render(0.2, node => { replayed = node }).children.find(el => el.type === 'button')
+  assert.ok(button.props['aria-label'].includes(step.speech))
+  button.props.onClick()
+  assert.equal(replayed, first)
+  assert.match(JSON.stringify(button.children), /dlc-vfrac/)
+  for (const text of ['价格 $5 和 $8', '未闭合 $x', '普通文字']) {
+    const plain = BoardNode({ node: { kind: 'step', text }, visible: true })
+    assert.ok(JSON.stringify(plain).includes(text))
+  }
+})
+
 test('a board deck lays steps and code on the same board', async () => {
   const client = await loadClient()
   const deck = normalizeLecture(boardDeck(boardSlide({
@@ -980,4 +1029,14 @@ test('a code card is tall enough for its real line height', async () => {
   assert.ok(codeNodeHeight(five) >= 28 + 2 + 15 + 10 + 5 * 21.25, 'five rows fit without scrolling')
   assert.ok(codeNodeHeight('a') >= 120, 'the floor stays')
   assert.equal(codeNodeHeight(Array.from({ length: 200 }, (_, i) => `line ${i}`).join('\n')), 680, 'the cap stays')
+})
+
+test('Chalkline: example and spoken factorials keep separate tracks', async () => {
+  const sample = JSON.parse(await fs.readFile(new URL('../examples/velocity.json', import.meta.url), 'utf8'))
+  const deck = normalizeLecture({ ...sample, subject: 'demo', lessonId: 'velocity' })
+  assert.equal(deck.slides[0].steps[2].speech, sample.slides[0].steps[2].speech)
+  sample.slides[0].steps[0].say = '先算 $3!=6$。'
+  assert.doesNotThrow(() => normalizeLecture({ ...sample, subject: 'demo', lessonId: 'velocity' }))
+  sample.slides[0].steps[0].say = 'Stop! Continue.'
+  assert.throws(() => normalizeLecture({ ...sample, subject: 'demo', lessonId: 'velocity' }), /单句/)
 })

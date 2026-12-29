@@ -1,7 +1,7 @@
 {
-  "name": "dsh-learning-coach",
-  "version": "0.19.1",
-  "description": "Plan-driven learning coach for DSH (Windows & Linux hosts): starting-point probes, per-subject plans, knowledge maps, AI narrated board lectures with verifiable local-material citations, and an in-panel interactive verification room.",
+  "name": "dsh-chalkline",
+  "version": "0.1.0",
+  "description": "Chalkline — a DSH learning coach fork with stepwise math boards, independent narration and explicit progress confirmation.",
   "os": [
     "win32",
     "linux"
@@ -22,7 +22,10 @@
     "cordis.patch.yml",
     "README.md",
     "LICENSE",
-    "icon.svg"
+    "LICENSE-UPSTREAM",
+    "NOTICE",
+    "icon.svg",
+    "examples"
   ],
   "engines": {
     "node": ">=22.19.0",
@@ -55,15 +58,7 @@
     "education",
     "cordis"
   ],
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/1194868144/dsh-learning-coach.git"
-  },
-  "homepage": "https://github.com/1194868144/dsh-learning-coach",
-  "bugs": {
-    "url": "https://github.com/1194868144/dsh-learning-coach/issues"
-  },
+  "license": "SEE LICENSE IN NOTICE",
   "dependencies": {
     "@xmldom/xmldom": "0.9.12",
     "fflate": "0.8.4",

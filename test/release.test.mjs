@@ -14,7 +14,7 @@ const state = { name: PACKAGE_NAME, version: '0.13.4', tag: 'v0.13.4', commit: '
 const response = (status, value) => ({ status, ok: status >= 200 && status < 300, json: async () => value })
 const metadata = (bytes, version = state.version) => ({ version, dist: { integrity: integrity(bytes),
   tarball: `https://registry.npmjs.org/${PACKAGE_NAME}/-/${PACKAGE_NAME}-${version}.tgz` } })
-const requiredFiles = ['package.json', 'README.md', 'LICENSE', 'cordis.patch.yml', 'icon.svg',
+const requiredFiles = ['package.json', 'README.md', 'LICENSE', 'LICENSE-UPSTREAM', 'NOTICE', 'cordis.patch.yml', 'icon.svg',
   'lib/index.js', 'lib/client.js', 'locale/en.json', 'locale/zh.json', 'skills/learning-coach.md']
 
 // Minimal USTAR fixtures: metadata/order deliberately differ while file bytes stay the same.

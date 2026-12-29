@@ -1,9 +1,6 @@
 name: Publish GitHub and npm
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tag:
@@ -21,7 +18,7 @@ permissions:
 
 # Serialize every version of this package; an older retry must never roll latest back.
 concurrency:
-  group: release-dsh-learning-coach
+  group: release-dsh-chalkline
   cancel-in-progress: false
 
 jobs:

@@ -1,4 +1,4 @@
-# dsh-learning-coach bundle patch.
+# dsh-chalkline bundle patch.
 #
 # One Loader row registers the `learn_*` tools and the `learning-coach` skill.
 # It only inserts itself; it overrides nothing in the shipped composition.
@@ -8,8 +8,8 @@
 # `/home/<you>/study/learning`). To use a
 # different directory, set it in YOUR PROFILE's cordis.patch.yml, not in this
 # file, so reinstalling or upgrading the bundle cannot overwrite your data path.
-# See README.md > 数据放在哪里 > 修改数据目录.
+# See README.md > 数据与配置.
 - insert:
     - id: learning-coach
-      name: dsh-learning-coach
+      name: dsh-chalkline
       config: {}

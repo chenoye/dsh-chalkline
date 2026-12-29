@@ -3152,3 +3152,13 @@ body[data-ds-dark-theme] .dlc-settingsPage[data-dlc-palette="slate"]{
 .dlc-stepSpeak:hover .dlc-stepReadCue,.dlc-stepSpeak:focus-visible .dlc-stepReadCue,.dlc-bnode.is-speaking .dlc-stepReadCue{color:var(--dlc-accent)}
 .dlc-stepSpeak:focus-visible{outline:none;box-shadow:var(--dlc-focus-glow)}
 @media(prefers-reduced-motion:reduce){.dlc-stepReadCue{transition:none}}
+
+/* Keep the current derivation legible without dimming the preceding algebra. */
+.dlc-bnode.is-step.is-derivation.is-in .dlc-stepText{opacity:.92;overflow-wrap:anywhere}
+.dlc-bnode.is-step.is-derivation.is-active .dlc-stepText{opacity:1;color:var(--dlc-accent)}
+.dlc-bnode.is-step.is-derivation.is-active .dlc-stepTick{background:var(--dlc-accent);width:3px;box-shadow:none}
+.is-derivation .dlc-stepReadCue{opacity:0}
+.is-derivation .dlc-stepSpeak:is(:hover,:focus-visible) .dlc-stepReadCue{opacity:1}
+.is-derivation .dlc-vmath{display:inline-block;vertical-align:middle;max-width:100%;font-size:1.18em;line-height:1.3;white-space:normal}
+.is-derivation :is(.dlc-vfrac,.dlc-vsqrt){max-width:calc(100% - 6px)}
+.is-derivation :is(.dlc-vfracNum,.dlc-vfracDen,.dlc-vsqrtBody){max-width:100%;min-width:0;text-align:center}
