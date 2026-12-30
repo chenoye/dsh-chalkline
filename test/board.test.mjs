@@ -342,17 +342,17 @@ test('derivation steps render whole math, preserve marks and replay independent 
   assert.deepEqual(article, render(1))
   assert.equal(article.props['aria-current'], 'step')
   const markup = JSON.stringify(article)
-  assert.equal(markup.match(/dlc-vmath/g).length, 2)
-  assert.match(markup, /dlc-vscript/)
+  assert.equal(markup.match(/dlc-boardMath/g).length, 2)
+  assert.match(markup, /msup/)
   assert.match(markup, /dlc-inkMark is-underline/)
-  assert.match(markup, /dlc-inkMark is-circle.*dlc-vfrac.*dlc-vsqrt/)
-  assert.doesNotMatch(markup, /\$|\\frac|\\sqrt|根号|streamCaret/)
+  assert.match(markup, /dlc-inkMark is-circle.*mfrac.*msqrt/)
+  assert.doesNotMatch(markup, /\$|根号|streamCaret/)
   let replayed
   const button = render(0.2, node => { replayed = node }).children.find(el => el.type === 'button')
   assert.ok(button.props['aria-label'].includes(step.speech))
   button.props.onClick()
   assert.equal(replayed, first)
-  assert.match(JSON.stringify(button.children), /dlc-vfrac/)
+  assert.match(JSON.stringify(button.children), /mfrac/)
   for (const text of ['价格 $5 和 $8', '未闭合 $x', '普通文字']) {
     const plain = BoardNode({ node: { kind: 'step', text }, visible: true })
     assert.ok(JSON.stringify(plain).includes(text))
@@ -1029,6 +1029,23 @@ test('a code card is tall enough for its real line height', async () => {
   assert.ok(codeNodeHeight(five) >= 28 + 2 + 15 + 10 + 5 * 21.25, 'five rows fit without scrolling')
   assert.ok(codeNodeHeight('a') >= 120, 'the floor stays')
   assert.equal(codeNodeHeight(Array.from({ length: 200 }, (_, i) => `line ${i}`).join('\n')), 680, 'the cap stays')
+})
+
+test('offline math handles aligned derivations, factorials and malformed legacy text', async (t) => {
+  const { typesetBoardMath } = await import('../lib/board-math.js')
+  const { BoardNode } = await import('../lib/client/board.js')
+  const previous = globalThis.h
+  t.after(() => { if (previous === undefined) delete globalThis.h; else globalThis.h = previous })
+  globalThis.h = (type, props, ...children) => ({ type, props, children: children.flat(Infinity) })
+  for (const expr of ['n!=n(n-1)!', '\\lim\\limits_{x\\to0}\\frac{\\sin x}{x}', '\\begin{aligned}a&=b\\\\&=c\\end{aligned}']) {
+    assert.match(typesetBoardMath(expr), /katex-mathml/)
+  }
+  const fallback = BoardNode({ node: { kind: 'step', text: '$\\sqrtt{x}$' }, visible: true })
+  assert.match(JSON.stringify(fallback), /dlc-mathFallback/)
+  assert.doesNotMatch(JSON.stringify(fallback), /dangerouslySetInnerHTML/)
+  const bundle = await fs.readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  assert.match(bundle, /data:font\/woff2;base64,/)
+  assert.equal(bundle.includes('url(fonts/'), false)
 })
 
 test('Chalkline: example and spoken factorials keep separate tracks', async () => {

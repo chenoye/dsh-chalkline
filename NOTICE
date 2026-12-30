@@ -12,6 +12,8 @@ Chalkline contributors hold licensing rights are licensed under MITNC-1.0
 (LicenseRef-MITNC-1.0), reproduced in LICENSE. This includes original changes
 to board rendering, lecture progress, authoring guidance, tests, examples and
 documentation. The two licenses cover different portions, not a choice of terms.
+KaTeX 0.16.22 and its web fonts are bundled for offline math rendering.
+The KaTeX MIT license is embedded in lib/client.js.
 Third-party dependencies retain their own licenses. Preserve these notices and
 both license texts when redistributing the combined work.
 

@@ -18,6 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CLIENT_MODULES = [
   'lib/figure-geometry.js',
+  'lib/board-math.js',
   'lib/client/api.js',
   'lib/client/syntax.js',
   'lib/client/tts.js',
@@ -104,7 +105,22 @@ function indent(block, spaces = 4) {
     .join('\n');
 }
 
+// DSH serves a single browser module. Inline only WOFF2; no CDN or remote fonts.
+function mathAssets(root) {
+  const dist = path.join(root, 'node_modules/katex/dist');
+  const read = name => fs.readFileSync(path.join(dist, name), 'utf8').replace(/\r\n/g, '\n');
+  const css = read('katex.min.css').replace(/src:url\(fonts\/([\w-]+\.woff2)\)[^;}]+/g, (_, file) => {
+    const bytes = fs.readFileSync(path.join(dist, 'fonts', file));
+    return `src:url(data:font/woff2;base64,${bytes.toString('base64')}) format("woff2")`;
+  });
+  if (css.includes('url(fonts/') || !css.includes('data:font/woff2')) throw new Error('Unexpected KaTeX font CSS');
+  const script = read('katex.min.js');
+  const license = read('../LICENSE');
+  return { css, source: `/*! KaTeX\n${license} */\n    const katex = (() => {\n      const module = { exports: {} }, exports = module.exports;\n${script}\n      return module.exports;\n    })();` };
+}
+
 export function buildClientSource(root = ROOT) {
+  const math = mathAssets(root);
   const { zh, en } = loadLocales(root);
   const css = fs.readFileSync(path.join(root, 'lib/client/styles.css'), 'utf8').replace(/\r\n/g, '\n').trimEnd();
   if (css.includes('`') || css.includes('${')) {
@@ -118,7 +134,7 @@ export function buildClientSource(root = ROOT) {
   });
 
   const dictBlock = indent(`${serializeDict('zh', zh)}\n${serializeDict('en', en)}`, 4);
-  const styleBlock = `    const STYLE = \`\n${css}\n\`;`;
+  const styleBlock = `    const STYLE = ${JSON.stringify(math.css)} + \`\n${css}\n\`;`;
 
   return [
     '/* Chalkline browser module. */',
@@ -133,6 +149,7 @@ export function buildClientSource(root = ROOT) {
     "    const React = require('react');",
     '    const h = React.createElement;',
     '',
+    math.source,
     dictBlock,
     '',
     parts.slice(0, -1).join('\n\n'),

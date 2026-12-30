@@ -510,6 +510,30 @@ test('teaching steps derive narration and validate say/write', () => {
   })), /1-12 步/)
 })
 
+test('board save validates paired math before replacing a lecture but reads legacy formulas', async (t) => {
+  const { dataDir } = await fixture(t)
+  const steps = [
+    { say: '单价 $5，原价 $10。' },
+    { say: '排列数：$n!$。', speech: '这里读作 n 的阶乘。每次可选的位置都少一个。' },
+    { say: '代入 $n=3$ 得 $3!=6$。' },
+    { say: '总价 $30。' },
+  ]
+  const input = deckInput({ presentation: 'board', slides: [{ id: 's1', title: '排列', covers: [1], steps }] })
+  await saveLecture(dataDir, input)
+  const file = lecturePath(dataDir, 'vue', 'l1')
+  const before = await fs.readFile(file, 'utf8')
+  const legacy = JSON.parse(before)
+  assert.equal(legacy.slides[0].steps[1].speech, steps[1].speech)
+  steps[2].say = '代入 $n=3$ 得 $\\frac{1}$。'
+  await assert.rejects(saveLecture(dataDir, input), /slides\[0\]\.steps\[2\]\.say.*公式.*\$\\frac\{1\}\$/)
+  assert.equal(await fs.readFile(file, 'utf8'), before)
+  legacy.slides[0].steps[2].say = steps[2].say
+  await fs.writeFile(file, JSON.stringify(legacy))
+  assert.deepEqual(await readLecture(dataDir, 'vue', 'l1'), legacy)
+  steps[2].say = '先算 $n!$！再代入。'
+  assert.throws(() => normalizeLecture(input), /单句/)
+})
+
 test('board steps accept an optional spoken reading while keeping the written say', () => {
   const deck = normalizeLecture(deckInput({
     presentation: 'board',
@@ -840,6 +864,9 @@ test('generation prompt tells the model to label point coverage', async (t) => {
   }
   await generateLectureDeck(ctx, { dataDir }, { subject: 'vue', lessonId: 'l1' })
   assert.ok(seen.includes('covers'), 'prompt must ask for covers so progress can be written back')
+  assert.match(seen, /一行短板书.*KaTeX/)
+  assert.match(seen, /独立口播稿 speech.*多句自然中文/)
+  assert.ok(seen.includes(JSON.stringify('$x \\ne 0$').slice(1, -1)))
 })
 
 test('unlabeled pages never receive inferred credit', async (t) => {

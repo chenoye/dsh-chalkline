@@ -1,6 +1,6 @@
 {
   "name": "dsh-chalkline",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Chalkline — a DSH learning coach fork with stepwise math boards, independent narration and explicit progress confirmation.",
   "os": [
     "win32",
@@ -62,6 +62,7 @@
   "dependencies": {
     "@xmldom/xmldom": "0.9.12",
     "fflate": "0.8.4",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "katex": "0.16.22"
   }
 }
